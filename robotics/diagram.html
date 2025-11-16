@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gesture Control Car Architecture</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #111;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-family: Arial, sans-serif;
+    }
+    #downloadBtn {
+      margin-bottom: 20px;
+      padding: 15px 30px;
+      font-size: 18px;
+      font-weight: bold;
+      background: linear-gradient(135deg, #4ECDC4, #3498DB);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(78, 205, 196, 0.4);
+      transition: all 0.3s ease;
+    }
+    #downloadBtn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(78, 205, 196, 0.6);
+    }
+    #downloadBtn:active {
+      transform: translateY(0);
+    }
+    canvas {
+      border: 2px solid #4ECDC4;
+      border-radius: 10px;
+      max-width: 100%;
+      height: auto;
+    }
+  </style>
+</head>
+<body>
+  <button id="downloadBtn">📥 Download Architecture Diagram</button>
+  <canvas id="canvas" width="1200" height="1000"></canvas>
+
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+
+    // Draw the architecture diagram
+    function drawDiagram() {
+      // Background
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, 1200, 1000);
+
+      // Title
+      ctx.font = 'bold 52px Arial';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'center';
+      ctx.fillText('Gesture Control Car Architecture', 600, 80);
+
+      // Helper function to draw gradient polygon
+      function drawGradientPolygon(points, color1, color2) {
+        const gradient = ctx.createLinearGradient(0, points[0][1], 0, points[2][1]);
+        gradient.addColorStop(0, color1);
+        gradient.addColorStop(1, color2);
+        
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.moveTo(points[0][0], points[0][1]);
+        for (let i = 1; i < points.length; i++) {
+          ctx.lineTo(points[i][0], points[i][1]);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+      }
+
+      // Layer 5 - Bottom (Motors & Wheels)
+      drawGradientPolygon([[750, 850], [450, 850], [300, 650], [900, 650]], '#6B8EBF', '#4A6FA5');
+
+      // Layer 4 - Motor Driver
+      drawGradientPolygon([[300, 650], [900, 650], [850, 530], [350, 530]], '#5DADE2', '#3498DB');
+
+      // Layer 3 - ESP32 (Car)
+      drawGradientPolygon([[350, 530], [850, 530], [800, 410], [400, 410]], '#4ECDC4', '#3AB7AE');
+
+      // Layer 2 - Wi-Fi Communication
+      drawGradientPolygon([[400, 410], [800, 410], [750, 290], [450, 290]], '#A8C956', '#8FB339');
+
+      // Layer 1 - Top (ESP32 Controller + MPU6050)
+      drawGradientPolygon([[450, 290], [750, 290], [700, 170], [500, 170]], '#E8C547', '#D4AF37');
+
+      // Text inside pyramid - Layer 5
+      ctx.font = 'bold 38px Arial';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'center';
+      ctx.fillText('4 DC Motors + 4 Wheels', 600, 730);
+      ctx.font = '24px Arial';
+      ctx.fillText('Drives the car forward, backward,', 600, 775);
+      ctx.fillText('left and right', 600, 805);
+
+      // Text inside pyramid - Layer 4
+      ctx.font = 'bold 38px Arial';
+      ctx.fillText('Motor Driver (L298N)', 600, 580);
+      ctx.font = '24px Arial';
+      ctx.fillText('Controls motor speed and direction', 600, 620);
+
+      // Text inside pyramid - Layer 3
+      ctx.font = 'bold 38px Arial';
+      ctx.fillText('ESP32 (Car Unit)', 600, 460);
+      ctx.font = '24px Arial';
+      ctx.fillText('Receives commands via Wi-Fi', 600, 500);
+
+      // Text inside pyramid - Layer 2
+      ctx.font = 'bold 38px Arial';
+      ctx.fillText('Wi-Fi Communication', 600, 340);
+      ctx.font = '24px Arial';
+      ctx.fillText('Wireless data transmission', 600, 380);
+
+      // Text inside pyramid - Layer 1
+      ctx.font = 'bold 38px Arial';
+      ctx.fillText('ESP32 (Controller)', 600, 220);
+      ctx.font = '24px Arial';
+      ctx.fillText('+ MPU6050 Sensor', 600, 260);
+
+      // Left side labels with arrows
+      ctx.textAlign = 'left';
+
+      // Label 1 - MPU6050
+      ctx.font = 'bold 32px Arial';
+      ctx.fillStyle = '#E8C547';
+      ctx.fillText('MPU6050 Sensor', 50, 210);
+      ctx.font = '20px Arial';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText('Detects hand tilt gestures', 50, 245);
+      ctx.fillText('(pitch, roll, yaw)', 50, 270);
+      drawArrow(280, 240, 420, 240);
+
+      // Label 2 - Wi-Fi Module
+      ctx.font = 'bold 32px Arial';
+      ctx.fillStyle = '#A8C956';
+      ctx.fillText('Wi-Fi Module', 50, 340);
+      ctx.font = '20px Arial';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText('Transmits gesture data', 50, 375);
+      ctx.fillText('from controller to car', 50, 400);
+      
+      // Wi-Fi Icon
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 3;
+      ctx.fillStyle = 'none';
+      ctx.beginPath();
+      ctx.arc(300, 360, 15, Math.PI, 0, false);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(300, 365, 10, Math.PI, 0, false);
+      ctx.stroke();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(300, 373, 3, 0, Math.PI * 2);
+      ctx.fill();
+      
+      drawArrow(340, 370, 380, 370);
+
+      // Label 3 - ESP32 Car
+      ctx.font = 'bold 32px Arial';
+      ctx.fillStyle = '#4ECDC4';
+      ctx.fillText('ESP32 Receiver', 50, 470);
+      ctx.font = '20px Arial';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText('Processes commands and', 50, 505);
+      ctx.fillText('sends signals to motor driver', 50, 530);
+      drawArrow(280, 490, 330, 490);
+
+      // Label 4 - Motor Driver
+      ctx.font = 'bold 32px Arial';
+      ctx.fillStyle = '#5DADE2';
+      ctx.fillText('Motor Driver', 50, 590);
+      ctx.font = '20px Arial';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText('Converts signals to motor', 50, 625);
+      ctx.fillText('control (PWM)', 50, 650);
+      drawArrow(245, 610, 320, 610);
+
+      // Label 5 - Motors
+      ctx.font = 'bold 32px Arial';
+      ctx.fillStyle = '#6B8EBF';
+      ctx.fillText('DC Motors', 50, 740);
+      ctx.font = '20px Arial';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText('Four motors drive the', 50, 775);
+      ctx.fillText('car in all directions', 50, 800);
+      drawArrow(220, 750, 280, 750);
+
+      // Right side - Components Box
+      ctx.fillStyle = '#1a1a1a';
+      ctx.strokeStyle = '#4ECDC4';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(920, 200, 260, 600, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 28px Arial';
+      ctx.fillStyle = '#4ECDC4';
+      ctx.fillText('Components', 1050, 240);
+
+      ctx.textAlign = 'left';
+      ctx.font = 'bold 22px Arial';
+      ctx.fillStyle = '#E8C547';
+      ctx.fillText('Controller Side:', 940, 280);
+      ctx.font = '18px Arial';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText('• ESP32 (1)', 940, 310);
+      ctx.fillText('• MPU6050 (1)', 940, 340);
+      ctx.fillText('• Power Supply', 940, 370);
+
+      ctx.font = 'bold 22px Arial';
+      ctx.fillStyle = '#4ECDC4';
+      ctx.fillText('Car Side:', 940, 420);
+      ctx.font = '18px Arial';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText('• ESP32 (1)', 940, 450);
+      ctx.fillText('• L298N Driver (1)', 940, 480);
+      ctx.fillText('• DC Motors (4)', 940, 510);
+      ctx.fillText('• Wheels (4)', 940, 540);
+      ctx.fillText('• Battery Pack', 940, 570);
+      ctx.fillText('• Car Chassis', 940, 600);
+
+      ctx.font = 'bold 22px Arial';
+      ctx.fillStyle = '#A8C956';
+      ctx.fillText('Communication:', 940, 650);
+      ctx.font = '18px Arial';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText('• Wi-Fi Protocol', 940, 680);
+      ctx.fillText('• UDP/TCP', 940, 710);
+      ctx.fillText('• Real-time control', 940, 740);
+
+      // Bottom signature
+      ctx.textAlign = 'right';
+      ctx.font = '18px Arial';
+      ctx.fillStyle = '#666666';
+      ctx.fillText('Made with Claude', 1100, 970);
+    }
+
+    // Helper function to draw arrows
+    function drawArrow(fromX, fromY, toX, toY) {
+      const headLength = 10;
+      const angle = Math.atan2(toY - fromY, toX - fromX);
+
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.lineWidth = 4;
+
+      // Draw line
+      ctx.beginPath();
+      ctx.moveTo(fromX, fromY);
+      ctx.lineTo(toX, toY);
+      ctx.stroke();
+
+      // Draw arrowhead
+      ctx.beginPath();
+      ctx.moveTo(toX, toY);
+      ctx.lineTo(toX - headLength * Math.cos(angle - Math.PI / 6), toY - headLength * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(toX - headLength * Math.cos(angle + Math.PI / 6), toY - headLength * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Draw the diagram
+    drawDiagram();
+
+    // Download functionality
+    document.getElementById('downloadBtn').addEventListener('click', function() {
+      const link = document.createElement('a');
+      link.download = 'gesture-control-car-architecture.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+  </script>
+</body>
+</html>
+  <!-- Background -->
+  <rect width="1200" height="1000" fill="#000000"/>
+  
+  <!-- Title -->
+  <text x="600" y="80" font-family="Arial, sans-serif" font-size="52" font-weight="bold" fill="#FFFFFF" text-anchor="middle">
+    Gesture Control Car Architecture
+  </text>
+  
+  <!-- Pyramid/Triangle Structure -->
+  <defs>
+    <linearGradient id="grad1" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#E8C547;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#D4AF37;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="grad2" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#A8C956;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#8FB339;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="grad3" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#4ECDC4;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#3AB7AE;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="grad4" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#5DADE2;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#3498DB;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="grad5" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#6B8EBF;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#4A6FA5;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Layer 5 - Bottom (Motors & Wheels) -->
+  <polygon points="750,850 450,850 300,650 900,650" fill="url(#grad5)" stroke="#FFFFFF" stroke-width="4"/>
+  
+  <!-- Layer 4 - Motor Driver -->
+  <polygon points="300,650 900,650 850,530 350,530" fill="url(#grad4)" stroke="#FFFFFF" stroke-width="4"/>
+  
+  <!-- Layer 3 - ESP32 (Car) -->
+  <polygon points="350,530 850,530 800,410 400,410" fill="url(#grad3)" stroke="#FFFFFF" stroke-width="4"/>
+  
+  <!-- Layer 2 - Wi-Fi Communication -->
+  <polygon points="400,410 800,410 750,290 450,290" fill="url(#grad2)" stroke="#FFFFFF" stroke-width="4"/>
+  
+  <!-- Layer 1 - Top (ESP32 Controller + MPU6050) -->
+  <polygon points="450,290 750,290 700,170 500,170" fill="url(#grad1)" stroke="#FFFFFF" stroke-width="4"/>
+  
+  <!-- Text inside pyramid - Layer 5 -->
+  <text x="600" y="730" font-family="Arial, sans-serif" font-size="38" font-weight="bold" fill="#FFFFFF" text-anchor="middle">
+    4 DC Motors + 4 Wheels
+  </text>
+  <text x="600" y="775" font-family="Arial, sans-serif" font-size="24" fill="#FFFFFF" text-anchor="middle">
+    Drives the car forward, backward,
+  </text>
+  <text x="600" y="805" font-family="Arial, sans-serif" font-size="24" fill="#FFFFFF" text-anchor="middle">
+    left and right
+  </text>
+  
+  <!-- Text inside pyramid - Layer 4 -->
+  <text x="600" y="580" font-family="Arial, sans-serif" font-size="38" font-weight="bold" fill="#FFFFFF" text-anchor="middle">
+    Motor Driver (L298N)
+  </text>
+  <text x="600" y="620" font-family="Arial, sans-serif" font-size="24" fill="#FFFFFF" text-anchor="middle">
+    Controls motor speed and direction
+  </text>
+  
+  <!-- Text inside pyramid - Layer 3 -->
+  <text x="600" y="460" font-family="Arial, sans-serif" font-size="38" font-weight="bold" fill="#FFFFFF" text-anchor="middle">
+    ESP32 (Car Unit)
+  </text>
+  <text x="600" y="500" font-family="Arial, sans-serif" font-size="24" fill="#FFFFFF" text-anchor="middle">
+    Receives commands via Wi-Fi
+  </text>
+  
+  <!-- Text inside pyramid - Layer 2 -->
+  <text x="600" y="340" font-family="Arial, sans-serif" font-size="38" font-weight="bold" fill="#FFFFFF" text-anchor="middle">
+    Wi-Fi Communication
+  </text>
+  <text x="600" y="380" font-family="Arial, sans-serif" font-size="24" fill="#FFFFFF" text-anchor="middle">
+    Wireless data transmission
+  </text>
+  
+  <!-- Text inside pyramid - Layer 1 -->
+  <text x="600" y="220" font-family="Arial, sans-serif" font-size="38" font-weight="bold" fill="#FFFFFF" text-anchor="middle">
+    ESP32 (Controller)
+  </text>
+  <text x="600" y="260" font-family="Arial, sans-serif" font-size="24" fill="#FFFFFF" text-anchor="middle">
+    + MPU6050 Sensor
+  </text>
+  
+  <!-- Left side labels -->
+  <!-- Label 1 - MPU6050 -->
+  <text x="50" y="210" font-family="Arial, sans-serif" font-size="32" font-weight="bold" fill="#E8C547" text-anchor="start">
+    MPU6050 Sensor
+  </text>
+  <text x="50" y="245" font-family="Arial, sans-serif" font-size="20" fill="#FFFFFF" text-anchor="start">
+    Detects hand tilt gestures
+  </text>
+  <text x="50" y="270" font-family="Arial, sans-serif" font-size="20" fill="#FFFFFF" text-anchor="start">
+    (pitch, roll, yaw)
+  </text>
+  
+  <!-- Arrow 1 -->
+  <line x1="280" y1="240" x2="420" y2="240" stroke="#FFFFFF" stroke-width="4" marker-end="url(#arrowhead)"/>
+  
+  <!-- Label 2 - Wi-Fi Module -->
+  <text x="50" y="340" font-family="Arial, sans-serif" font-size="32" font-weight="bold" fill="#A8C956" text-anchor="start">
+    Wi-Fi Module
+  </text>
+  <text x="50" y="375" font-family="Arial, sans-serif" font-size="20" fill="#FFFFFF" text-anchor="start">
+    Transmits gesture data
+  </text>
+  <text x="50" y="400" font-family="Arial, sans-serif" font-size="20" fill="#FFFFFF" text-anchor="start">
+    from controller to car
+  </text>
+  
+  <!-- Wi-Fi Icon -->
+  <g transform="translate(290, 345)">
+    <path d="M 0,20 Q -15,5 0,0 Q 15,5 0,20" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+    <path d="M 0,15 Q -10,5 0,3 Q 10,5 0,15" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+    <circle cx="0" cy="18" r="3" fill="#FFFFFF"/>
+  </g>
+  
+  <!-- Arrow 2 -->
+  <line x1="340" y1="370" x2="380" y2="370" stroke="#FFFFFF" stroke-width="4" marker-end="url(#arrowhead)"/>
+  
+  <!-- Label 3 - ESP32 Car -->
+  <text x="50" y="470" font-family="Arial, sans-serif" font-size="32" font-weight="bold" fill="#4ECDC4" text-anchor="start">
+    ESP32 Receiver
+  </text>
+  <text x="50" y="505" font-family="Arial, sans-serif" font-size="20" fill="#FFFFFF" text-anchor="start">
+    Processes commands and
+  </text>
+  <text x="50" y="530" font-family="Arial, sans-serif" font-size="20" fill="#FFFFFF" text-anchor="start">
+    sends signals to motor driver
+  </text>
+  
+  <!-- Arrow 3 -->
+  <line x1="280" y1="490" x2="330" y2="490" stroke="#FFFFFF" stroke-width="4" marker-end="url(#arrowhead)"/>
+  
+  <!-- Label 4 - Motor Driver -->
+  <text x="50" y="590" font-family="Arial, sans-serif" font-size="32" font-weight="bold" fill="#5DADE2" text-anchor="start">
+    Motor Driver
+  </text>
+  <text x="50" y="625" font-family="Arial, sans-serif" font-size="20" fill="#FFFFFF" text-anchor="start">
+    Converts signals to motor
+  </text>
+  <text x="50" y="650" font-family="Arial, sans-serif" font-size="20" fill="#FFFFFF" text-anchor="start">
+    control (PWM)
+  </text>
+  
+  <!-- Arrow 4 -->
+  <line x1="245" y1="610" x2="320" y2="610" stroke="#FFFFFF" stroke-width="4" marker-end="url(#arrowhead)"/>
+  
+  <!-- Label 5 - Motors -->
+  <text x="50" y="740" font-family="Arial, sans-serif" font-size="32" font-weight="bold" fill="#6B8EBF" text-anchor="start">
+    DC Motors
+  </text>
+  <text x="50" y="775" font-family="Arial, sans-serif" font-size="20" fill="#FFFFFF" text-anchor="start">
+    Four motors drive the
+  </text>
+  <text x="50" y="800" font-family="Arial, sans-serif" font-size="20" fill="#FFFFFF" text-anchor="start">
+    car in all directions
+  </text>
+  
+  <!-- Arrow 5 -->
+  <line x1="220" y1="750" x2="280" y2="750" stroke="#FFFFFF" stroke-width="4" marker-end="url(#arrowhead)"/>
+  
+  <!-- Arrow marker definition -->
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <polygon points="0 0, 10 3, 0 6" fill="#FFFFFF"/>
+    </marker>
+  </defs>
+  
+  <!-- Right side - System Components Box -->
+  <rect x="920" y="200" width="260" height="600" fill="#1a1a1a" stroke="#4ECDC4" stroke-width="3" rx="10"/>
+  
+  <text x="1050" y="240" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="#4ECDC4" text-anchor="middle">
+    Components
+  </text>
+  
+  <text x="940" y="280" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#E8C547" text-anchor="start">
+    Controller Side:
+  </text>
+  <text x="940" y="310" font-family="Arial, sans-serif" font-size="18" fill="#FFFFFF" text-anchor="start">
+    • ESP32 (1)
+  </text>
+  <text x="940" y="340" font-family="Arial, sans-serif" font-size="18" fill="#FFFFFF" text-anchor="start">
+    • MPU6050 (1)
+  </text>
+  <text x="940" y="370" font-family="Arial, sans-serif" font-size="18" fill="#FFFFFF" text-anchor="start">
+    • Power Supply
+  </text>
+  
+  <text x="940" y="420" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#4ECDC4" text-anchor="start">
+    Car Side:
+  </text>
+  <text x="940" y="450" font-family="Arial, sans-serif" font-size="18" fill="#FFFFFF" text-anchor="start">
+    • ESP32 (1)
+  </text>
+  <text x="940" y="480" font-family="Arial, sans-serif" font-size="18" fill="#FFFFFF" text-anchor="start">
+    • L298N Driver (1)
+  </text>
+  <text x="940" y="510" font-family="Arial, sans-serif" font-size="18" fill="#FFFFFF" text-anchor="start">
+    • DC Motors (4)
+  </text>
+  <text x="940" y="540" font-family="Arial, sans-serif" font-size="18" fill="#FFFFFF" text-anchor="start">
+    • Wheels (4)
+  </text>
+  <text x="940" y="570" font-family="Arial, sans-serif" font-size="18" fill="#FFFFFF" text-anchor="start">
+    • Battery Pack
+  </text>
+  <text x="940" y="600" font-family="Arial, sans-serif" font-size="18" fill="#FFFFFF" text-anchor="start">
+    • Car Chassis
+  </text>
+  
+  <text x="940" y="650" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#A8C956" text-anchor="start">
+    Communication:
+  </text>
+  <text x="940" y="680" font-family="Arial, sans-serif" font-size="18" fill="#FFFFFF" text-anchor="start">
+    • Wi-Fi Protocol
+  </text>
+  <text x="940" y="710" font-family="Arial, sans-serif" font-size="18" fill="#FFFFFF" text-anchor="start">
+    • UDP/TCP
+  </text>
+  <text x="940" y="740" font-family="Arial, sans-serif" font-size="18" fill="#FFFFFF" text-anchor="start">
+    • Real-time control
+  </text>
+  
+  <!-- Bottom signature -->
+  <text x="1100" y="970" font-family="Arial, sans-serif" font-size="18" fill="#666666" text-anchor="end">
+    Made with Claude
+  </text>
+</svg>
